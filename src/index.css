@@ -1,0 +1,158 @@
+@import url("./assets/fonts/css/cabinet-grotesk.css");
+@import "tailwindcss";
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b0b0b0;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #909090;
+}
+@theme {
+  --color-project-orange: #fc8817;
+  --color-project-sec-orange: #e8571e;
+  --color-project-grad-orange: #e95e1e;
+  --color-project-grad-yellow: #face10;
+  --color-project-brown: #fc8817;
+  --color-project-gray: #b5b5b5;
+  --drop-shadow-glow: 0px 0px 35px #e95e1e;
+  --drop-shadow-glow-new: #e95e1e 0px 8px 24px, #e95e1e 0px 16px 56px,
+    #e95e1e 0px 24px 80px;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.cabinetThin {
+  font-family: "CabinetGrotesk-Thin";
+}
+
+.cabinetExtraLight {
+  font-family: "CabinetGrotesk-Extralight";
+}
+.cabinetLight {
+  font-family: "CabinetGrotesk-Light";
+}
+.cabinetRegular {
+  font-family: "CabinetGrotesk-Regular";
+}
+.cabinetMedium {
+  font-family: "CabinetGrotesk-Medium";
+}
+.cabinetBold {
+  font-family: "CabinetGrotesk-Bold";
+}
+.cabinetExtraBold {
+  font-family: "CabinetGrotesk-Extrabold";
+}
+.cabinetBlack {
+  font-family: "CabinetGrotesk-Black";
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* body {
+  @apply bg-black text-zinc-50;
+} */
+
+body {
+  font-family: CabinetGrotesk-Regular;
+}
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
+    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
+    monospace;
+}
+
+/* Print styles for invoice preview */
+@media print {
+  .print\\:hidden {
+    display: none !important;
+  }
+}
+
+.section {
+  @apply pt-20 lg:p-32;
+}
+
+.container {
+  @apply px-4 mx-auto lg:px-8 xl:max-w-6xl;
+}
+
+.project-orange {
+  @apply bg-[#e8571e];
+}
+
+.project-white {
+  @apply bg-white;
+}
+
+.learnMore {
+  @apply text-project-grad-yellow;
+}
+
+.label {
+  @apply block text-lg  mb-2;
+}
+.text-field {
+  @apply block outline-none  border-white border-b w-full;
+}
+
+.text-field::placeholder {
+  @apply text-sm font-medium text-[#525252];
+}
+.form-field {
+  @apply w-full flex flex-col items-start gap-0;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.flex-2 {
+  flex: 2;
+}
+
+.flex-3 {
+  flex: 3;
+}
+
+.flex-4 {
+  flex: 4;
+}
+.flex-5 {
+  flex: 5;
+}
+
+.blogParaHeading {
+  @apply text-2xl;
+}
+
+.paragraph {
+  @apply text-base lg:text-lg leading-7 lg:leading-10 lg:tracking-wider;
+}
