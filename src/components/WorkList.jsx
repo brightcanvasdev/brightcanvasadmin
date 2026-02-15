@@ -50,12 +50,12 @@ const WorkList = () => {
 
       await WorkService.update(work.id, updatedData);
       setWorks(
-        works.map((w) => (w.id === work.id ? { ...w, status: newStatus } : w))
+        works.map((w) => (w.id === work.id ? { ...w, status: newStatus } : w)),
       );
       toast.success(
         `Work project ${
           newStatus === "published" ? "published" : "unpublished"
-        } successfully`
+        } successfully`,
       );
     } catch (error) {
       console.error("Error updating work project status:", error);
@@ -116,7 +116,7 @@ const WorkList = () => {
             <thead className="bg-slate-50">
               <tr>
                 <th className="text-left p-4">Title</th>
-                <th className="text-left p-4">Services</th>
+                <th className="text-left p-4">Accordion Items</th>
                 <th className="text-left p-4">Status</th>
                 <th className="text-left p-4">Date</th>
                 <th className="text-left p-4">Actions</th>
@@ -142,29 +142,31 @@ const WorkList = () => {
                   </td>
                   <td className="p-4">
                     <div className="text-sm text-slate-600">
-                      {work.services && work.services.length > 0 ? (
+                      {work.accordionItems && work.accordionItems.length > 0 ? (
                         <div>
                           <span className="font-medium">
-                            {work.services.length} services
+                            {work.accordionItems.length} item(s)
                           </span>
                           <div className="mt-1">
-                            {work.services.slice(0, 2).map((service) => (
+                            {work.accordionItems.slice(0, 2).map((item) => (
                               <span
-                                key={service.id}
+                                key={item.id}
                                 className="block text-xs text-slate-500"
                               >
-                                • {service.title}
+                                ▸ {item.title}
                               </span>
                             ))}
-                            {work.services.length > 2 && (
+                            {work.accordionItems.length > 2 && (
                               <span className="text-xs text-slate-400">
-                                +{work.services.length - 2} more...
+                                +{work.accordionItems.length - 2} more...
                               </span>
                             )}
                           </div>
                         </div>
                       ) : (
-                        <span className="text-slate-400">No services</span>
+                        <span className="text-slate-400">
+                          No accordion items
+                        </span>
                       )}
                     </div>
                   </td>
