@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { BlogService } from "../services/firebaseServices";
+import { publishFields, blogUrl } from "../utils";
+import PublishSite from "./PublishSite";
 import { toast } from "react-toastify";
 
 const BlogList = () => {
@@ -43,27 +45,9 @@ const BlogList = () => {
   const toggleStatus = async (blog) => {
     try {
       const newStatus = blog.status === "published" ? "draft" : "published";
-      const updatedData = {
-        ...blog,
-        status: newStatus,
-        datePosted:
-          newStatus === "published"
-            ? `${new Date().toLocaleDateString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })} - ${blog.readTime || "5"} min read`
-            : "Draft",
-      };
-
-      await BlogService.update(blog.id, updatedData);
-      setBlogs(
-        blogs.map((b) =>
-          b.id === blog.id
-            ? { ...b, status: newStatus, datePosted: updatedData.datePosted }
-            : b
-        )
-      );
+      const changes = publishFields(blog, newStatus);
+      await BlogService.update(blog.id, changes);
+      await fetchBlogs();
       toast.success(
         `Blog ${
           newStatus === "published" ? "published" : "unpublished"
@@ -90,12 +74,15 @@ const BlogList = () => {
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold text-slate-800">Blog Management</h1>
-        <Link
-          to="/blogs/create"
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          Create New Blog
-        </Link>
+        <div className="flex gap-2">
+          <PublishSite />
+          <Link
+            to="/blogs/create"
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Create New Blog
+          </Link>
+        </div>
       </div>
 
       <div className="bg-white rounded-lg shadow-md">
@@ -145,7 +132,11 @@ const BlogList = () => {
                       )}
                       <div>
                         <p className="font-medium">{blog.blogTitle}</p>
-                        <p className="text-sm text-slate-500">ID: {blog.id}</p>
+                        {blog.status === "published" && (
+                          <a href={blogUrl(blog)} target="_blank" rel="noreferrer" className="text-sm text-blue-600 hover:underline">
+                            View on website
+                          </a>
+                        )}
                       </div>
                     </div>
                   </td>

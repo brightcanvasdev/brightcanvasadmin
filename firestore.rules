@@ -1,0 +1,27 @@
+rules_version = '2';
+// Paste into Firebase Console > Firestore Database > Rules.
+// FIRST replace the email below with the address you sign in to the admin panel with.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['REPLACE-WITH-YOUR-ADMIN-EMAIL'];
+    }
+    match /blogs/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /works/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /siteContent/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Invoices, bank details, publish link and anything else: admin only.
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

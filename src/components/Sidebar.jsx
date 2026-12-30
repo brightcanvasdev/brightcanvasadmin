@@ -18,6 +18,7 @@ const Sidebar = ({ activeRoute, setActiveRoute }) => {
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: "📊" },
     { id: "blogs", label: "Blog Management", icon: "📝" },
+    { id: "content", label: "Site Content", icon: "🌐" },
     { id: "works", label: "Work Projects", icon: "💼" },
     { id: "invoices", label: "Invoice Management", icon: "📄" },
     { id: "settings", label: "Settings", icon: "⚙️" },
