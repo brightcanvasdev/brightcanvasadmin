@@ -19,6 +19,7 @@ import WorkEditor from "./components/WorkEditor";
 import InvoiceList from "./components/InvoiceList";
 import InvoiceEditor from "./components/InvoiceEditor";
 import InvoicePreview from "./components/InvoicePreview";
+import SiteContent from "./components/SiteContent";
 import Settings from "./components/Settings";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Layout from "./components/Layout";
@@ -76,6 +77,8 @@ const App = () => {
                         path="/invoices/preview/:id"
                         element={<InvoicePreview />}
                       />
+
+                      <Route path="/content" element={<SiteContent />} />
 
                       {/* Settings */}
                       <Route path="/settings" element={<Settings />} />

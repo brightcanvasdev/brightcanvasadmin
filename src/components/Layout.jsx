@@ -15,6 +15,7 @@ const Layout = ({ children }) => {
   useEffect(() => {
     const path = window.location.pathname;
     if (path.includes("blogs")) setActiveRoute("blogs");
+    else if (path.startsWith("/content")) setActiveRoute("content");
     else if (path.includes("works")) setActiveRoute("works");
     else if (path.includes("invoices")) setActiveRoute("invoices");
     else if (path.includes("settings")) setActiveRoute("settings");

@@ -62,6 +62,20 @@ export const SettingsService = {
   },
 };
 
+// Website text, search settings and the publish link
+export const SiteContentService = {
+  get: async () => (await getDoc(doc(db, "siteContent", "site"))).data() || {},
+  save: (data) =>
+    setDoc(doc(db, "siteContent", "site"), {
+      ...data,
+      updatedAt: serverTimestamp(),
+    }),
+  // Kept apart from the public text, because anyone with it can rebuild the site.
+  getPublishHook: async () =>
+    (await getDoc(doc(db, "settings", "publish"))).data()?.hook || "",
+  savePublishHook: (hook) => setDoc(doc(db, "settings", "publish"), { hook }),
+};
+
 // Blog Service
 export const BlogService = {
   // Create blog
