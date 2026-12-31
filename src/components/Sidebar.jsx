@@ -1,11 +1,17 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
-const Sidebar = ({ activeRoute, setActiveRoute }) => {
+const GROUPS = [
+  ["", [["dashboard", "Dashboard"]]],
+  ["Grow", [["enquiries", "Enquiries"], ["traffic", "Traffic"], ["rankings", "Rankings"], ["seo", "SEO Health"]]],
+  ["Website", [["blogs", "Blog Management"], ["pages", "Service Pages"], ["content", "Site Content"], ["works", "Work Projects"]]],
+  ["Business", [["invoices", "Invoices"], ["settings", "Settings"]]],
+];
+
+const Sidebar = ({ open, onNavigate }) => {
   const { logout } = useAuth();
   const navigate = useNavigate();
-
   const handleLogout = async () => {
     try {
       await logout();
@@ -14,135 +20,26 @@ const Sidebar = ({ activeRoute, setActiveRoute }) => {
       console.error("Error logging out:", error);
     }
   };
-
-  const menuItems = [
-    { id: "dashboard", label: "Dashboard", icon: "📊" },
-    { id: "blogs", label: "Blog Management", icon: "📝" },
-    { id: "content", label: "Site Content", icon: "🌐" },
-    { id: "works", label: "Work Projects", icon: "💼" },
-    { id: "invoices", label: "Invoice Management", icon: "📄" },
-    { id: "settings", label: "Settings", icon: "⚙️" },
-  ];
-
   return (
-    <div className="w-64 bg-slate-900 text-white h-screen flex flex-col sticky top-0">
-      <div className="p-6 border-b border-slate-700 flex-shrink-0">
-        <h2 className="text-xl font-bold text-blue-400">Admin Panel</h2>
-        <p className="text-sm text-slate-400">Bright Canvas</p>
+    <aside className={`${open ? "flex" : "hidden"} lg:flex w-64 shrink-0 bg-[#101010] text-white h-screen flex-col fixed lg:sticky top-0 z-30 print:hidden`}>
+      <div className="p-6 border-b border-white/10">
+        <p className="text-xl font-bold">Bright Canvas</p>
+        <p className="text-sm text-white/60">Admin panel</p>
       </div>
-
       <nav className="flex-1 p-4 overflow-y-auto">
-        <ul className="space-y-2">
-          {menuItems.map((item) => (
-            <li key={item.id}>
-              <Link
-                to={`/${item.id}`}
-                className={`flex items-center p-3 rounded-lg transition-colors ${
-                  activeRoute === item.id
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-300 hover:bg-slate-800"
-                }`}
-                onClick={() => setActiveRoute(item.id)}
-              >
-                <span className="mr-3">{item.icon}</span>
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {GROUPS.map(([title, items]) => (
+          <div key={title} className="mb-5">
+            {title && <p className="px-3 mb-1 text-xs text-white/60">{title}</p>}
+            {items.map(([path, label]) => (
+              <NavLink key={path} to={`/${path}`} onClick={onNavigate} className={({ isActive }) => `block px-3 py-2.5 rounded-lg ${isActive ? "bg-blue-600 text-white font-semibold" : "text-white/80 hover:bg-white/10"}`}>
+                {label}
+              </NavLink>
+            ))}
+          </div>
+        ))}
       </nav>
-
-      <div className="p-4 border-t border-slate-700 flex-shrink-0">
-        <button
-          onClick={handleLogout}
-          className="w-full flex items-center p-3 text-slate-300 hover:bg-slate-800 rounded-lg transition-colors"
-        >
-          <span className="mr-3">🚪</span>
-          Logout
-        </button>
-      </div>
-    </div>
+      <button onClick={handleLogout} className="m-4 p-3 text-left text-white/80 hover:bg-white/10 rounded-lg">Log out</button>
+    </aside>
   );
-
-  // return (
-  //   <div className="w-64 bg-slate-900 text-white min-h-screen flex flex-col">
-  //     <div className="p-6 border-b border-slate-700">
-  //       <h2 className="text-xl font-bold text-blue-400">Admin Panel</h2>
-  //       <p className="text-sm text-slate-400">Bright Canvas</p>
-  //     </div>
-
-  //     <nav className="flex-1 p-4">
-  //       <ul className="space-y-2">
-  //         {menuItems.map((item) => (
-  //           <li key={item.id}>
-  //             <Link
-  //               to={`/${item.id}`}
-  //               className={`flex items-center p-3 rounded-lg transition-colors ${
-  //                 activeRoute === item.id
-  //                   ? "bg-blue-600 text-white"
-  //                   : "text-slate-300 hover:bg-slate-800"
-  //               }`}
-  //               onClick={() => setActiveRoute(item.id)}
-  //             >
-  //               <span className="mr-3">{item.icon}</span>
-  //               {item.label}
-  //             </Link>
-  //           </li>
-  //         ))}
-  //       </ul>
-  //     </nav>
-
-  //     <div className="p-4 border-t border-slate-700">
-  //       <button
-  //         onClick={handleLogout}
-  //         className="w-full flex items-center p-3 text-slate-300 hover:bg-slate-800 rounded-lg transition-colors"
-  //       >
-  //         <span className="mr-3">🚪</span>
-  //         Logout
-  //       </button>
-  //     </div>
-  //   </div>
-  // );
-
-  // return (
-  //   <div className="w-64 bg-slate-900 text-white min-h-screen flex flex-col">
-  //     <div className="p-6 border-b border-slate-700">
-  //       <h2 className="text-xl font-bold text-blue-400">Admin Panel</h2>
-  //       <p className="text-sm text-slate-400">Bright Canvas</p>
-  //     </div>
-
-  //     <nav className="flex-1 p-4">
-  //       <ul className="space-y-2">
-  //         {menuItems.map((item) => (
-  //           <li key={item.id}>
-  //             <Link
-  //               to={`/${item.id}`}
-  //               className={`flex items-center p-3 rounded-lg transition-colors ${
-  //                 activeRoute === item.id
-  //                   ? "bg-blue-600 text-white"
-  //                   : "text-slate-300 hover:bg-slate-800"
-  //               }`}
-  //               onClick={() => setActiveRoute(item.id)}
-  //             >
-  //               <span className="mr-3">{item.icon}</span>
-  //               {item.label}
-  //             </Link>
-  //           </li>
-  //         ))}
-  //       </ul>
-  //     </nav>
-
-  //     <div className="p-4 border-t border-slate-700">
-  //       <button
-  //         onClick={handleLogout}
-  //         className="w-full flex items-center p-3 text-slate-300 hover:bg-slate-800 rounded-lg transition-colors"
-  //       >
-  //         <span className="mr-3">🚪</span>
-  //         Logout
-  //       </button>
-  //     </div>
-  //   </div>
-  // );
 };
-
 export default Sidebar;

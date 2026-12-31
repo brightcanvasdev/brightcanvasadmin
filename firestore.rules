@@ -1,11 +1,22 @@
 rules_version = '2';
 // Paste into Firebase Console > Firestore Database > Rules.
-// FIRST replace the email below with the address you sign in to the admin panel with.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email in ['REPLACE-WITH-YOUR-ADMIN-EMAIL'];
+        && request.auth.token.email in ['brightcanvas325@gmail.com'];
+    }
+    function text(d, key, max) {
+      return d[key] is string && d[key].size() <= max;
+    }
+    function validEnquiry(d) {
+      return d.keys().hasOnly(['name', 'email', 'url', 'message', 'source', 'landingPage', 'status', 'createdAt'])
+        && d.keys().hasAll(['name', 'email', 'url', 'message', 'source', 'landingPage', 'status', 'createdAt'])
+        && text(d, 'name', 200) && text(d, 'email', 200) && text(d, 'url', 500)
+        && text(d, 'message', 5000) && text(d, 'source', 200) && text(d, 'landingPage', 300)
+        && d.name.size() > 0
+        && d.status == 'new'
+        && d.createdAt == request.time;
     }
     match /blogs/{id} {
       allow read: if resource.data.status == 'published' || isAdmin();
@@ -15,9 +26,18 @@ service cloud.firestore {
       allow read: if resource.data.status == 'published' || isAdmin();
       allow write: if isAdmin();
     }
+    match /servicePages/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
     match /siteContent/{id} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+    // Anyone can send an enquiry from the website. Only the admin can read them.
+    match /enquiries/{id} {
+      allow create: if isAdmin() || validEnquiry(request.resource.data);
+      allow read, update, delete: if isAdmin();
     }
     // Invoices, bank details, publish link and anything else: admin only.
     match /{document=**} {

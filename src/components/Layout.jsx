@@ -1,33 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Sidebar from "./Sidebar";
 
 const Layout = ({ children }) => {
-  const [activeRoute, setActiveRoute] = useState("dashboard");
-
-  // useEffect(() => {
-  //   const path = window.location.pathname;
-  //   if (path.includes("blogs")) setActiveRoute("blogs");
-  //   else if (path.includes("invoices")) setActiveRoute("invoices");
-  //   else if (path.includes("settings")) setActiveRoute("settings");
-  //   else setActiveRoute("dashboard");
-  // }, []);
-
-  useEffect(() => {
-    const path = window.location.pathname;
-    if (path.includes("blogs")) setActiveRoute("blogs");
-    else if (path.startsWith("/content")) setActiveRoute("content");
-    else if (path.includes("works")) setActiveRoute("works");
-    else if (path.includes("invoices")) setActiveRoute("invoices");
-    else if (path.includes("settings")) setActiveRoute("settings");
-    else setActiveRoute("dashboard");
-  }, []);
-
+  const [open, setOpen] = useState(false);
   return (
     <div className="flex bg-slate-100 min-h-screen">
-      <Sidebar activeRoute={activeRoute} setActiveRoute={setActiveRoute} />
-      <div className="flex-1 overflow-auto">{children}</div>
+      <Sidebar open={open} onNavigate={() => setOpen(false)} />
+      {open && <button aria-label="Close menu" className="fixed inset-0 bg-black/40 z-20 lg:hidden" onClick={() => setOpen(false)} />}
+      <div className="flex-1 min-w-0 overflow-auto">
+        <button type="button" className="lg:hidden print:hidden m-4 mb-0 px-4 py-2 bg-[#101010] text-white rounded-lg" aria-expanded={open} onClick={() => setOpen(true)}>Menu</button>
+        {children}
+      </div>
     </div>
   );
 };
-
 export default Layout;
