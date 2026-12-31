@@ -1,11 +1,10 @@
 rules_version = '2';
 // Paste into Firebase Console > Firestore Database > Rules.
-// FIRST replace the email below with the address you sign in to the admin panel with.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email in ['REPLACE-WITH-YOUR-ADMIN-EMAIL'];
+        && request.auth.token.email in ['brightcanvas325@gmail.com'];
     }
     function text(d, key, max) {
       return d[key] is string && d[key].size() <= max;

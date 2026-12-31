@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import { SiteContentService } from "../services/firebaseServices";
 import PublishSite from "./PublishSite";
 
-const PAGES = [["/", "Home"], ["/about", "About"], ["/design", "Design"], ["/tech", "Tech"], ["/blog", "Blog"], ["/contact", "Contact"], ["/work", "Work"]];
+const PAGES = [["/", "Home"], ["/about", "About"], ["/design", "Design"], ["/tech", "Tech"], ["/blog", "Blog"], ["/contact", "Contact"]];
 const DETAILS = [["legalName", "Registered business name"], ["phone", "Phone"], ["gstin", "GSTIN"], ["address", "City or address"]];
 const ALERT_LINK = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
 const input = "w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500";
@@ -74,7 +74,7 @@ const SiteContent = () => {
 
       <section className="bg-white rounded-lg shadow-md p-6">
         <h2 className="text-lg font-semibold mb-1">Homepage intro</h2>
-        <p className="text-sm text-slate-500 mb-3">The line under “Ideas That Sell”. Leave empty for the original text.</p>
+        <p className="text-sm text-slate-500 mb-3">The line under “Be the Bright One”. It is also the main heading Google reads. Leave empty for the original text.</p>
         <textarea aria-label="Homepage intro" rows="3" className={input} value={data.tagline} onChange={(e) => setData({ ...data, tagline: e.target.value })} />
       </section>
 

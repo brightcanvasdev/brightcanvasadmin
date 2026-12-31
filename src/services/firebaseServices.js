@@ -76,6 +76,14 @@ export const SiteContentService = {
   savePublishHook: (hook) => setDoc(doc(db, "settings", "publish"), { hook }),
 };
 
+// Sorted here, not by the database, which leaves out any item that has no "createdAt".
+const toDate = (v) => (v?.toDate ? v.toDate() : v ? new Date(v) : undefined);
+const when = (x) => {
+  const written = (x.datePosted || "").split(" - ")[0];
+  return (x.createdAt || new Date(written || 0)).getTime() || x.updatedAt?.getTime() || 0;
+};
+const newestFirst = (list) => list.sort((a, b) => when(b) - when(a));
+
 // Blog Service
 export const BlogService = {
   // Create blog
@@ -96,14 +104,13 @@ export const BlogService = {
   // Get all blogs
   getAll: async () => {
     try {
-      const q = query(collection(db, "blogs"), orderBy("createdAt", "desc"));
-      const querySnapshot = await getDocs(q);
-      return querySnapshot.docs.map((doc) => ({
+      const querySnapshot = await getDocs(collection(db, "blogs"));
+      return newestFirst(querySnapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-        createdAt: doc.data().createdAt?.toDate(),
-        updatedAt: doc.data().updatedAt?.toDate(),
-      }));
+        createdAt: toDate(doc.data().createdAt),
+        updatedAt: toDate(doc.data().updatedAt),
+      })));
     } catch (error) {
       console.error("Error fetching blogs:", error);
       throw error;
@@ -175,14 +182,13 @@ export const WorkService = {
   // Get all work projects
   getAll: async () => {
     try {
-      const q = query(collection(db, "works"), orderBy("createdAt", "desc"));
-      const querySnapshot = await getDocs(q);
-      return querySnapshot.docs.map((doc) => ({
+      const querySnapshot = await getDocs(collection(db, "works"));
+      return newestFirst(querySnapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-        createdAt: doc.data().createdAt?.toDate(),
-        updatedAt: doc.data().updatedAt?.toDate(),
-      }));
+        createdAt: toDate(doc.data().createdAt),
+        updatedAt: toDate(doc.data().updatedAt),
+      })));
     } catch (error) {
       console.error("Error fetching work projects:", error);
       throw error;

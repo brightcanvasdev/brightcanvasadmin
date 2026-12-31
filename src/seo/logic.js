@@ -89,7 +89,8 @@ export const auditPage = (url, status, html) => {
   if (count < 100) add(count < 20 ? "high" : "low", `Very little text for Google (${count} words)`);
   const canonical = dom.querySelector('link[rel="canonical"]')?.getAttribute("href");
   if (canonical && pathOf(canonical).replace(/\/$/, "") !== pathOf(url).replace(/\/$/, "")) add("high", `Tells Google the real page is ${pathOf(canonical)}`);
-  const noAlt = [...dom.querySelectorAll("img")].filter((i) => !i.getAttribute("alt")).length;
+  // alt="" is correct for decoration, so only a missing alt counts
+  const noAlt = [...dom.querySelectorAll("img")].filter((i) => !i.hasAttribute("alt")).length;
   if (noAlt) add("low", `${noAlt} image${noAlt > 1 ? "s" : ""} without a description`);
   return { url, title, description, words: count, issues };
 };

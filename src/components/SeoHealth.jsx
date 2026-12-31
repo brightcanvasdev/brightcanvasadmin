@@ -7,7 +7,7 @@ import { WEBSITE_URL } from "../utils";
 import GoogleConnect from "./GoogleConnect";
 import { Card, Header, primary, secondary } from "./ui";
 
-const MAIN = ["/", "/about", "/design", "/tech", "/blog", "/work", "/contact"];
+const MAIN = ["/", "/about", "/design", "/tech", "/blog", "/contact"];
 const LIMIT = 60;
 const get = async (url) => {
   const res = await fetch(url, { cache: "no-store" });
