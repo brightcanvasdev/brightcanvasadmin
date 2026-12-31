@@ -19,6 +19,15 @@
   background: #909090;
 }
 @theme {
+  /* The panel's "blue" classes show Bright Canvas orange. */
+  --color-blue-50: #fdf1ec;
+  --color-blue-100: #fbe0d5;
+  --color-blue-200: #f7c3ae;
+  --color-blue-400: #f07a48;
+  --color-blue-500: #e8571e;
+  --color-blue-600: #c8440f;
+  --color-blue-700: #a63609;
+  --color-blue-800: #842b08;
   --color-project-orange: #fc8817;
   --color-project-sec-orange: #e8571e;
   --color-project-grad-orange: #e95e1e;

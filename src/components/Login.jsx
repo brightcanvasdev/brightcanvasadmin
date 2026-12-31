@@ -75,19 +75,6 @@ const Login = () => {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
-
-        <div className="mt-8 p-4 bg-slate-50 rounded-lg">
-          <p className="text-sm text-slate-600 mb-2">Setup Instructions:</p>
-          <p className="text-xs text-slate-500">
-            1. Replace Firebase config with your project
-          </p>
-          <p className="text-xs text-slate-500">
-            2. Add your admin email in Firebase Auth
-          </p>
-          <p className="text-xs text-slate-500">
-            3. Install: npm install firebase jspdf html2canvas
-          </p>
-        </div>
       </div>
     </div>
   );

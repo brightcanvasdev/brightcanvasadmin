@@ -21,6 +21,12 @@ import InvoiceEditor from "./components/InvoiceEditor";
 import InvoicePreview from "./components/InvoicePreview";
 import SiteContent from "./components/SiteContent";
 import Settings from "./components/Settings";
+import ServicePages from "./components/ServicePages";
+import ServicePageEditor from "./components/ServicePageEditor";
+import Traffic from "./components/Traffic";
+import Rankings from "./components/Rankings";
+import SeoHealth from "./components/SeoHealth";
+import Enquiries from "./components/Enquiries";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Layout from "./components/Layout";
 
@@ -79,6 +85,16 @@ const App = () => {
                       />
 
                       <Route path="/content" element={<SiteContent />} />
+
+                      <Route path="/pages" element={<ServicePages />} />
+                      <Route path="/pages/create" element={<ServicePageEditor key="new" />} />
+                      <Route path="/pages/edit/:slug" element={<ServicePageEditor key="edit" />} />
+
+                      {/* Growth */}
+                      <Route path="/traffic" element={<Traffic />} />
+                      <Route path="/rankings" element={<Rankings />} />
+                      <Route path="/seo" element={<SeoHealth />} />
+                      <Route path="/enquiries" element={<Enquiries />} />
 
                       {/* Settings */}
                       <Route path="/settings" element={<Settings />} />

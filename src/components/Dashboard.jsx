@@ -4,6 +4,7 @@ import {
   InvoiceService,
   WorkService,
 } from "../services/firebaseServices";
+import GrowthSummary from "./GrowthSummary";
 
 const Dashboard = () => {
   // const [stats, setStats] = useState({
@@ -123,23 +124,24 @@ const Dashboard = () => {
   // ];
 
   const statsData = [
-    { label: "Total Blogs", value: stats.totalBlogs, color: "bg-blue-500" },
-    { label: "Total Works", value: stats.totalWorks, color: "bg-purple-500" },
+    { label: "Total Blogs", value: stats.totalBlogs, color: "bg-slate-800" },
+    { label: "Total Works", value: stats.totalWorks, color: "bg-slate-800" },
     {
       label: "Published Content",
       value: stats.publishedBlogs + stats.publishedWorks,
-      color: "bg-green-500",
+      color: "bg-slate-800",
     },
     {
       label: "Total Invoices",
       value: stats.totalInvoices,
-      color: "bg-orange-500",
+      color: "bg-slate-800",
     },
   ];
 
   return (
     <div className="p-6">
       <h1 className="text-3xl font-bold text-slate-800 mb-6">Dashboard</h1>
+      <GrowthSummary />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {statsData.map((stat, index) => (

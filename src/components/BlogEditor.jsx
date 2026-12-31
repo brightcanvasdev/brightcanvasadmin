@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
 import { BlogService, FileService } from "../services/firebaseServices";
 import RichTextEditor from "./RichTextEditor";
+import SeoChecklist from "./SeoChecklist";
 import { WEBSITE_URL, legacySlug, makeSlug, publishFields, readingTime } from "../utils";
 import { toast } from "react-toastify";
 
 const BlogEditor = ({ mode = "create" }) => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
   const [formData, setFormData] = useState({
@@ -18,6 +20,7 @@ const BlogEditor = ({ mode = "create" }) => {
     slug: "",
     seoTitle: "",
     seoDescription: "",
+    focusKeyword: params.get("keyword") || "",
     status: "draft",
   });
   const [original, setOriginal] = useState(null);
@@ -57,6 +60,7 @@ const BlogEditor = ({ mode = "create" }) => {
           slug: blog.slug || legacySlug(blog.blogTitle),
           seoTitle: blog.seoTitle || "",
           seoDescription: blog.seoDescription || "",
+          focusKeyword: blog.focusKeyword || "",
           status: blog.status || "draft",
         });
         if (blog.visual) setView("visual");
@@ -308,6 +312,8 @@ const BlogEditor = ({ mode = "create" }) => {
                 </div>
               </div>
             </div>
+
+            <SeoChecklist form={formData} onKeyword={(focusKeyword) => setFormData((f) => ({ ...f, focusKeyword }))} />
 
             <div className="bg-white rounded-lg shadow-md p-6 space-y-4">
               <h3 className="text-lg font-semibold">Google search</h3>
