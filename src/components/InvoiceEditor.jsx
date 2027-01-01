@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { InvoiceService } from "../services/firebaseServices";
 import { PDFService } from "../services/pdfService";
 import { toast } from "react-toastify";
+import { paymentLines, totals } from "../services/invoiceFormat";
 import { useBusinessSettings } from "../hooks/useBusinessSettings";
 
 const InvoiceEditor = ({ mode = "create" }) => {
@@ -31,10 +32,6 @@ const InvoiceEditor = ({ mode = "create" }) => {
         amount: 0,
       },
     ],
-    accountNumber: "",
-    bankName: "",
-    swiftCode: "",
-    country: "India",
     discount: 0,
     notes: "",
     status: "draft",
@@ -45,19 +42,6 @@ const InvoiceEditor = ({ mode = "create" }) => {
       fetchInvoice();
     }
   }, [mode, id]);
-
-  // Pre-fill banking details from settings when businessInfo loads
-  useEffect(() => {
-    if (businessInfo && mode === "create") {
-      setFormData((prev) => ({
-        ...prev,
-        accountNumber: businessInfo.accountNumber || "",
-        bankName: businessInfo.bankName || "",
-        swiftCode: businessInfo.swiftCode || "",
-        country: businessInfo.country || "India",
-      }));
-    }
-  }, [businessInfo, mode]);
 
   const fetchInvoice = async () => {
     try {
@@ -117,9 +101,7 @@ const InvoiceEditor = ({ mode = "create" }) => {
     });
   };
 
-  const subtotal = formData.items.reduce((sum, item) => sum + item.amount, 0);
-  const gst = subtotal * 0.18; // 18% GST
-  const grandTotal = subtotal + gst - formData.discount;
+  const { subtotal, gst, grandTotal } = totals(formData);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -157,9 +139,7 @@ const InvoiceEditor = ({ mode = "create" }) => {
   const handlePreview = () => {
     navigate(`/invoices/preview/${id || "new"}`, {
       state: {
-        invoiceData: { ...formData, grandTotal, subtotal },
-        businessInfo,
-        isPreview: true,
+        invoiceData: formData,
       },
     });
   };
@@ -167,7 +147,10 @@ const InvoiceEditor = ({ mode = "create" }) => {
   const handleSavePDF = async () => {
     try {
       await PDFService.generateInvoicePDF(
-        { ...formData, grandTotal, subtotal, gst, invoiceNumber: "#PREVIEW" },
+        {
+          ...formData,
+          invoiceNumber: formData.invoiceNumber || "PREVIEW",
+        },
         businessInfo
       );
     } catch (error) {
@@ -455,47 +438,22 @@ const InvoiceEditor = ({ mode = "create" }) => {
           </div>
         </div>
 
-        {/* Payment Details - Pre-filled from Settings */}
+        {/* Payment details come from Settings */}
         <div className="bg-white rounded-lg shadow-md p-6">
           <h3 className="text-lg font-semibold mb-4">Payment Details</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input
-              type="text"
-              placeholder="Bank Account Number"
-              value={formData.accountNumber}
-              onChange={(e) =>
-                setFormData({ ...formData, accountNumber: e.target.value })
-              }
-              className="p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            />
-            <input
-              type="text"
-              placeholder="Bank Name"
-              value={formData.bankName}
-              onChange={(e) =>
-                setFormData({ ...formData, bankName: e.target.value })
-              }
-              className="p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            />
-            <input
-              type="text"
-              placeholder="SWIFT Code"
-              value={formData.swiftCode}
-              onChange={(e) =>
-                setFormData({ ...formData, swiftCode: e.target.value })
-              }
-              className="p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            />
-            <input
-              type="text"
-              placeholder="Country"
-              value={formData.country}
-              onChange={(e) =>
-                setFormData({ ...formData, country: e.target.value })
-              }
-              className="p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
+          {paymentLines(businessInfo).map(([label, value]) => (
+            <p key={label} className="text-sm text-slate-700">
+              {label}: <strong>{value}</strong>
+            </p>
+          ))}
+          <p className="mt-3 text-sm text-slate-600">
+            {businessInfo.signature
+              ? "Your signature and stamp will be printed too. "
+              : "No signature added yet. "}
+            <Link to="/settings" className="underline">
+              Change in Settings
+            </Link>
+          </p>
         </div>
 
         {/* Notes */}

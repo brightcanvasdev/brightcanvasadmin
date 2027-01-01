@@ -1,22 +1,17 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useLocation, useParams, useNavigate, Link } from "react-router-dom";
 import { InvoiceService } from "../services/firebaseServices";
 import { PDFService } from "../services/pdfService";
 import { toast } from "react-toastify";
+import { day, money, paymentLines, totals } from "../services/invoiceFormat";
 import { useBusinessSettings } from "../hooks/useBusinessSettings";
 
 const InvoicePreview = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const unsaved = useLocation().state?.invoiceData;
   const [invoice, setInvoice] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  // const [businessInfo] = useState({
-  //   name: "Bright Canvas",
-  //   address: "2161 Ferrell Street, MN, 56545",
-  //   email: "info@brightcanvas.in",
-  //   phone: "(218) 356 9954",
-  // });
 
   // Get business settings from Firestore
   const { businessInfo, loading: settingsLoading } = useBusinessSettings();
@@ -44,10 +39,16 @@ const InvoicePreview = () => {
     }
   };
 
+  // What was typed in the editor wins, so Preview shows unsaved changes.
+  const displayInvoice = unsaved
+    ? { ...unsaved, invoiceNumber: unsaved.invoiceNumber || "PREVIEW" }
+    : invoice;
+  const sum = displayInvoice && totals(displayInvoice);
+  const payment = paymentLines(businessInfo);
+
   const handleDownloadPDF = async () => {
-    if (!invoice) return;
     try {
-      await PDFService.generateInvoicePDF(invoice, businessInfo);
+      await PDFService.generateInvoicePDF(displayInvoice, businessInfo);
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast.error("Error generating PDF");
@@ -70,7 +71,7 @@ const InvoicePreview = () => {
     );
   }
 
-  if (!invoice && id !== "new") {
+  if (!displayInvoice) {
     return (
       <div className="p-6">
         <div className="text-center">
@@ -82,27 +83,6 @@ const InvoicePreview = () => {
       </div>
     );
   }
-
-  // Use sample data if no invoice found (for preview from editor)
-  const displayInvoice = invoice || {
-    invoiceNumber: "#PREVIEW",
-    invoiceDate: new Date().toLocaleDateString(),
-    dueDate: new Date(
-      Date.now() + 30 * 24 * 60 * 60 * 1000
-    ).toLocaleDateString(),
-    billToName: "Sample Client",
-    billToAddress: "Sample Address",
-    billToEmail: "client@email.com",
-    billToPhone: "(123) 456-7890",
-    items: [
-      { description: "Sample Service", quantity: 1, rate: 1000, amount: 1000 },
-    ],
-    subtotal: 1000,
-    gst: 180, // 18% of 1000
-    discount: 0,
-    grandTotal: 1180,
-    notes: "Thank you for your business!",
-  };
 
   return (
     <div className="p-6">
@@ -149,16 +129,19 @@ const InvoicePreview = () => {
             <p className="text-slate-600">{businessInfo.address}</p>
             <p className="text-slate-600">{businessInfo.email}</p>
             <p className="text-slate-600">{businessInfo.phone}</p>
+            {businessInfo.gstin && (
+              <p className="text-slate-600">GSTIN: {businessInfo.gstin}</p>
+            )}
           </div>
           <div className="text-right">
             <h1 className="text-3xl font-bold text-blue-600 mb-2">
               Invoice : {displayInvoice.invoiceNumber}
             </h1>
             <p className="text-slate-600">
-              Invoice Date : {displayInvoice.invoiceDate}
+              Invoice Date : {day(displayInvoice.invoiceDate)}
             </p>
             <p className="text-slate-600">
-              Due Date : {displayInvoice.dueDate}
+              Due Date : {day(displayInvoice.dueDate)}
             </p>
           </div>
         </div>
@@ -182,6 +165,9 @@ const InvoicePreview = () => {
             <p className="text-slate-600">{businessInfo.address}</p>
             <p className="text-slate-600">{businessInfo.email}</p>
             <p className="text-slate-600">{businessInfo.phone}</p>
+            {businessInfo.gstin && (
+              <p className="text-slate-600">GSTIN: {businessInfo.gstin}</p>
+            )}
           </div>
         </div>
 
@@ -215,10 +201,10 @@ const InvoicePreview = () => {
                   </td>
                   <td className="p-4 border-b text-center">{item.quantity}</td>
                   <td className="p-4 border-b text-right">
-                    ₹{item.rate?.toLocaleString()}
+                    ₹{money(item.rate)}
                   </td>
                   <td className="p-4 border-b text-right font-medium">
-                    ₹{item.amount?.toLocaleString()}
+                    ₹{money(item.amount)}
                   </td>
                 </tr>
               ))}
@@ -232,66 +218,51 @@ const InvoicePreview = () => {
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span>Sub Total :</span>
-                <span>₹{displayInvoice.subtotal?.toLocaleString()}</span>
+                <span>₹{money(sum.subtotal)}</span>
               </div>
               <div className="flex justify-between">
                 <span>GST (18%) :</span>
-                <span>₹{displayInvoice.gst?.toLocaleString()}</span>
+                <span>₹{money(sum.gst)}</span>
               </div>
-              {displayInvoice.discount > 0 && (
+              {sum.discount > 0 && (
                 <div className="flex justify-between text-red-600">
                   <span>Discount :</span>
-                  <span>₹{displayInvoice.discount?.toLocaleString()}</span>
+                  <span>₹{money(sum.discount)}</span>
                 </div>
               )}
               <div className="flex justify-between font-bold text-lg border-t pt-2">
                 <span>Grand Total :</span>
-                <span>₹{displayInvoice.grandTotal?.toLocaleString()}</span>
+                <span>₹{money(sum.grandTotal)}</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Payment Details - Show from Settings if available */}
-        {(businessInfo.accountNumber || businessInfo.bankName) && (
-          <div className="mb-8 border-t pt-6">
-            <h3 className="text-lg font-semibold text-slate-800 mb-4">
-              Payment Details
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              {businessInfo.accountNumber && (
-                <div>
-                  <span className="font-medium">Account Number:</span>
-                  <span className="ml-2 text-slate-600">
-                    {businessInfo.accountNumber}
-                  </span>
-                </div>
-              )}
-              {businessInfo.bankName && (
-                <div>
-                  <span className="font-medium">Bank Name:</span>
-                  <span className="ml-2 text-slate-600">
-                    {businessInfo.bankName}
-                  </span>
-                </div>
-              )}
-              {businessInfo.swiftCode && (
-                <div>
-                  <span className="font-medium">SWIFT Code:</span>
-                  <span className="ml-2 text-slate-600">
-                    {businessInfo.swiftCode}
-                  </span>
-                </div>
-              )}
-              {businessInfo.country && (
-                <div>
-                  <span className="font-medium">Country:</span>
-                  <span className="ml-2 text-slate-600">
-                    {businessInfo.country}
-                  </span>
-                </div>
-              )}
-            </div>
+        {/* Payment details and signature, both from Settings */}
+        {(payment.length > 0 || businessInfo.signature) && (
+          <div className="mb-8 flex flex-wrap items-start justify-between gap-8 border-t pt-6">
+            {payment.length > 0 && (
+              <div className="text-sm">
+                <h3 className="text-lg font-semibold text-slate-800 mb-3">
+                  Payment Details
+                </h3>
+                {payment.map(([label, value]) => (
+                  <p key={label} className="mb-1">
+                    <span className="inline-block w-32 text-slate-600">
+                      {label}
+                    </span>
+                    {value}
+                  </p>
+                ))}
+              </div>
+            )}
+            {businessInfo.signature && (
+              <img
+                src={businessInfo.signature}
+                alt="Signature and stamp of Bright Canvas"
+                className="ml-auto h-32 object-contain"
+              />
+            )}
           </div>
         )}
 

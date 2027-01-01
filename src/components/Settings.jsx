@@ -1,20 +1,25 @@
 import React, { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { SettingsService } from "../services/firebaseServices";
+import { DEFAULT_BUSINESS } from "../services/invoiceFormat";
+
+// Shrinks the picture so it fits in the private settings record.
+const readSignature = async (file) => {
+  const picture = await createImageBitmap(file);
+  const scale = Math.min(1, 900 / picture.width, 600 / picture.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(picture.width * scale);
+  canvas.height = Math.round(picture.height * scale);
+  canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+  const data = canvas.toDataURL("image/png");
+  if (data.length > 700000) throw new Error("too large");
+  return data;
+};
 
 const Settings = () => {
   const [loading, setLoading] = useState(false);
   const [fetchingSettings, setFetchingSettings] = useState(true);
-  const [businessInfo, setBusinessInfo] = useState({
-    name: "Bright Canvas",
-    email: "info@brightcanvas.in",
-    phone: "(218) 356 9954",
-    address: "2161 Ferrell Street, MN, 56545",
-    accountNumber: "",
-    bankName: "",
-    swiftCode: "",
-    country: "India",
-  });
+  const [businessInfo, setBusinessInfo] = useState(DEFAULT_BUSINESS);
 
   useEffect(() => {
     fetchSettings();
@@ -23,12 +28,25 @@ const Settings = () => {
   const fetchSettings = async () => {
     try {
       const settings = await SettingsService.get();
-      setBusinessInfo(settings);
+      setBusinessInfo({ ...DEFAULT_BUSINESS, ...settings });
     } catch (error) {
       console.error("Error fetching settings:", error);
       toast.error("Error loading settings");
     } finally {
       setFetchingSettings(false);
+    }
+  };
+
+  const handleSignature = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const signature = await readSignature(file);
+      setBusinessInfo((info) => ({ ...info, signature }));
+      toast.info("Signature added. Press Save Settings to keep it.");
+    } catch {
+      toast.error("That picture could not be used. Try the PNG file.");
     }
   };
 
@@ -132,6 +150,27 @@ const Settings = () => {
               />
             </div>
 
+            <div>
+              <label
+                htmlFor="gstin"
+                className="block text-sm font-medium text-slate-700 mb-2"
+              >
+                GSTIN
+              </label>
+              <input
+                id="gstin"
+                type="text"
+                value={businessInfo.gstin}
+                onChange={(e) =>
+                  setBusinessInfo({
+                    ...businessInfo,
+                    gstin: e.target.value.trim().toUpperCase(),
+                  })
+                }
+                className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
             <div className="pt-4 border-t">
               <h4 className="text-lg font-medium mb-4">Banking Information</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -169,15 +208,15 @@ const Settings = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">
-                    SWIFT Code
+                    IFSC Code
                   </label>
                   <input
                     type="text"
-                    value={businessInfo.swiftCode}
+                    value={businessInfo.ifsc}
                     onChange={(e) =>
                       setBusinessInfo({
                         ...businessInfo,
-                        swiftCode: e.target.value,
+                        ifsc: e.target.value.trim().toUpperCase(),
                       })
                     }
                     className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -199,6 +238,43 @@ const Settings = () => {
                     className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t">
+              <h4 className="text-lg font-medium mb-1">Signature and stamp</h4>
+              <p className="text-sm text-slate-600 mb-4">
+                Printed at the bottom of every invoice. Only people signed in to
+                this panel can open it.
+              </p>
+              {businessInfo.signature && (
+                <img
+                  src={businessInfo.signature}
+                  alt="Your signature and stamp"
+                  className="mb-4 h-32 rounded-lg border border-slate-300 bg-white object-contain p-2"
+                />
+              )}
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="cursor-pointer rounded-lg border border-slate-300 px-4 py-2 focus-within:ring-2 focus-within:ring-blue-500 hover:bg-slate-50">
+                  {businessInfo.signature ? "Change picture" : "Choose picture"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleSignature}
+                    className="sr-only"
+                  />
+                </label>
+                {businessInfo.signature && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setBusinessInfo({ ...businessInfo, signature: "" })
+                    }
+                    className="text-red-700 hover:underline"
+                  >
+                    Remove
+                  </button>
+                )}
               </div>
             </div>
 

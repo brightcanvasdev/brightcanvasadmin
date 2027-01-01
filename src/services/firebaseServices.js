@@ -13,6 +13,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { db } from "../firebase-config";
+import { DEFAULT_BUSINESS } from "./invoiceFormat";
 
 // Settings Service
 export const SettingsService = {
@@ -26,16 +27,7 @@ export const SettingsService = {
         return docSnap.data();
       } else {
         // Return default settings if none exist
-        return {
-          name: "Bright Canvas",
-          email: "info@brightcanvas.in",
-          phone: "(218) 356 9954",
-          address: "2161 Ferrell Street, MN, 56545",
-          accountNumber: "",
-          bankName: "",
-          swiftCode: "",
-          country: "India",
-        };
+        return { ...DEFAULT_BUSINESS };
       }
     } catch (error) {
       console.error("Error fetching settings:", error);

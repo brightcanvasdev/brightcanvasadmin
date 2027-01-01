@@ -1,17 +1,9 @@
 import { useState, useEffect } from "react";
 import { SettingsService } from "../services/firebaseServices";
+import { DEFAULT_BUSINESS } from "../services/invoiceFormat";
 
 export const useBusinessSettings = () => {
-  const [businessInfo, setBusinessInfo] = useState({
-    name: "Bright Canvas",
-    email: "info@brightcanvas.in",
-    phone: "(218) 356 9954",
-    address: "2161 Ferrell Street, MN, 56545",
-    accountNumber: "",
-    bankName: "",
-    swiftCode: "",
-    country: "India",
-  });
+  const [businessInfo, setBusinessInfo] = useState(DEFAULT_BUSINESS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -22,7 +14,7 @@ export const useBusinessSettings = () => {
   const fetchBusinessSettings = async () => {
     try {
       const settings = await SettingsService.get();
-      setBusinessInfo(settings);
+      setBusinessInfo({ ...DEFAULT_BUSINESS, ...settings });
       setError(null);
     } catch (err) {
       console.error("Error fetching business settings:", err);
