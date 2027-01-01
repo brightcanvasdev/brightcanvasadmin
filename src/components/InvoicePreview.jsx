@@ -126,14 +126,16 @@ const InvoicePreview = () => {
             <h2 className="text-2xl font-bold text-slate-800">
               {businessInfo.name}
             </h2>
-            <p className="text-slate-600">{businessInfo.address}</p>
+            <p className="whitespace-pre-line text-slate-600">
+              {businessInfo.address}
+            </p>
             <p className="text-slate-600">{businessInfo.email}</p>
             <p className="text-slate-600">{businessInfo.phone}</p>
             {businessInfo.gstin && (
               <p className="text-slate-600">GSTIN: {businessInfo.gstin}</p>
             )}
           </div>
-          <div className="text-right">
+          <div className="shrink-0 text-right">
             <h1 className="text-3xl font-bold text-blue-600 mb-2">
               Invoice : {displayInvoice.invoiceNumber}
             </h1>
@@ -162,7 +164,9 @@ const InvoicePreview = () => {
               Invoice From
             </h3>
             <p className="font-medium">{businessInfo.name}</p>
-            <p className="text-slate-600">{businessInfo.address}</p>
+            <p className="whitespace-pre-line text-slate-600">
+              {businessInfo.address}
+            </p>
             <p className="text-slate-600">{businessInfo.email}</p>
             <p className="text-slate-600">{businessInfo.phone}</p>
             {businessInfo.gstin && (
@@ -238,31 +242,18 @@ const InvoicePreview = () => {
           </div>
         </div>
 
-        {/* Payment details and signature, both from Settings */}
-        {(payment.length > 0 || businessInfo.signature) && (
-          <div className="mb-8 flex flex-wrap items-start justify-between gap-8 border-t pt-6">
-            {payment.length > 0 && (
-              <div className="text-sm">
-                <h3 className="text-lg font-semibold text-slate-800 mb-3">
-                  Payment Details
-                </h3>
-                {payment.map(([label, value]) => (
-                  <p key={label} className="mb-1">
-                    <span className="inline-block w-32 text-slate-600">
-                      {label}
-                    </span>
-                    {value}
-                  </p>
-                ))}
-              </div>
-            )}
-            {businessInfo.signature && (
-              <img
-                src={businessInfo.signature}
-                alt="Signature and stamp of Bright Canvas"
-                className="ml-auto h-32 object-contain"
-              />
-            )}
+        {/* Payment details, from Settings */}
+        {payment.length > 0 && (
+          <div className="mb-8 border-t pt-6 text-sm">
+            <h3 className="text-lg font-semibold text-slate-800 mb-3">
+              Payment Details
+            </h3>
+            {payment.map(([label, value]) => (
+              <p key={label} className="mb-1">
+                <span className="inline-block w-32 text-slate-600">{label}</span>
+                {value}
+              </p>
+            ))}
           </div>
         )}
 
@@ -274,6 +265,32 @@ const InvoicePreview = () => {
             </p>
           </div>
         )}
+
+        {/* Client signs on the left, our stamp is on the right */}
+        <div className="mt-8 grid grid-cols-2 gap-12 border-t pt-6 text-sm break-inside-avoid">
+          <div>
+            <p className="font-semibold">Accepted by client</p>
+            <div className="h-28 border-b border-slate-500" />
+            <p className="mt-2 text-slate-600">Signature and stamp</p>
+            <p className="mt-4 flex text-slate-600">
+              <span className="w-1/2">Name:</span>
+              <span>Date:</span>
+            </p>
+          </div>
+          <div>
+            <p className="font-semibold">For {businessInfo.name}</p>
+            <div className="h-28 border-b border-slate-500 py-2">
+              {businessInfo.signature && (
+                <img
+                  src={businessInfo.signature}
+                  alt="Signature and stamp of Bright Canvas"
+                  className="h-full object-contain object-left"
+                />
+              )}
+            </div>
+            <p className="mt-2 text-slate-600">Authorised signatory</p>
+          </div>
+        </div>
       </div>
     </div>
   );

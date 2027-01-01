@@ -150,42 +150,21 @@ export const PDFService = {
     style(12, BLACK, "bold");
     totalRow("Grand total", `Rs. ${money(sum.grandTotal)}`);
 
-    // Bank details on the left, signature on the right, kept together
     const payment = paymentLines(business);
-    let picture = null;
-    if (business.signature) {
-      const { width, height } = pdf.getImageProperties(business.signature);
-      const scale = Math.min(62 / width, 36 / height);
-      picture = { width: width * scale, height: height * scale };
-    }
-    if (payment.length || picture) {
-      room(56);
+    if (payment.length) {
+      room(18 + payment.length * 6);
       y += 6;
       line();
       y += 9;
-      const top = y;
-      if (payment.length) {
-        style(11, BLACK, "bold");
-        pdf.text("Payment details", LEFT, y);
-        y += 7;
-        payment.forEach(([label, value]) => {
-          style(10, GREY);
-          pdf.text(label, LEFT, y);
-          style(10, BLACK);
-          y = lines([value], LEFT + 34, y, 62) + 0.5;
-        });
-      }
-      if (picture) {
-        pdf.addImage(
-          business.signature,
-          "PNG",
-          right - picture.width,
-          top - 4,
-          picture.width,
-          picture.height
-        );
-        y = Math.max(y, top + picture.height);
-      }
+      style(11, BLACK, "bold");
+      pdf.text("Payment details", LEFT, y);
+      y += 7;
+      payment.forEach(([label, value]) => {
+        style(10, GREY);
+        pdf.text(label, LEFT, y);
+        style(10, BLACK);
+        y = lines([value], LEFT + 34, y, 120) + 0.5;
+      });
     }
 
     if (invoice.notes) {
@@ -198,6 +177,37 @@ export const PDFService = {
         y += 4.5;
       });
     }
+
+    // Client signs on the left, our stamp is on the right. Never split by a page.
+    room(64);
+    y += 6;
+    line();
+    y += 9;
+    const ours = 125;
+    style(10, BLACK, "bold");
+    pdf.text("Accepted by client", LEFT, y);
+    pdf.text(`For ${business.name || "Bright Canvas"}`, ours, y);
+    if (business.signature) {
+      const { width, height } = pdf.getImageProperties(business.signature);
+      const scale = Math.min((right - ours) / width, 27 / height);
+      pdf.addImage(
+        business.signature,
+        "PNG",
+        ours,
+        y + 4,
+        width * scale,
+        height * scale
+      );
+    }
+    y += 34;
+    pdf.setDrawColor(120, 120, 120);
+    pdf.line(LEFT, y, LEFT + 65, y);
+    pdf.line(ours, y, right, y);
+    style(9, GREY);
+    pdf.text("Signature and stamp", LEFT, y + 5);
+    pdf.text("Authorised signatory", ours, y + 5);
+    pdf.text("Name:", LEFT, y + 13);
+    pdf.text("Date:", LEFT + 40, y + 13);
     return pdf;
   },
 
