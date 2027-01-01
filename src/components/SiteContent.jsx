@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { SiteContentService } from "../services/firebaseServices";
 import PublishSite from "./PublishSite";
+import GmailLink from "./GmailLink";
+import { LINK as ALERT_LINK } from "../services/mail";
 
 const PAGES = [["/", "Home"], ["/about", "About"], ["/design", "Design"], ["/tech", "Tech"], ["/blog", "Blog"], ["/contact", "Contact"]];
 const DETAILS = [["legalName", "Registered business name"], ["phone", "Phone"], ["gstin", "GSTIN"], ["address", "City or address"]];
-const ALERT_LINK = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
 const input = "w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500";
 
 const SiteContent = () => {
@@ -34,7 +35,7 @@ const SiteContent = () => {
     setData({ ...data, pages: { ...data.pages, [path]: { ...data.pages[path], [key]: value } } });
 
   const save = async (e) => {
-    e.preventDefault();
+    e?.preventDefault();
     if (hook && !hook.startsWith("https://")) return toast.warn("The publish link must start with https://");
     if (data.gaId && !/^G-[A-Z0-9]+$/.test(data.gaId)) return toast.warn("The measurement ID looks like G-AB12CD34EF");
     if (data.alertUrl && !ALERT_LINK.test(data.alertUrl)) return toast.warn("The alert link should start with https://script.google.com and end with /exec");
@@ -43,21 +44,13 @@ const SiteContent = () => {
       await SiteContentService.save(data);
       await SiteContentService.savePublishHook(hook);
       toast.success("Saved. Publish the website to update what Google reads.");
+      return true;
     } catch (error) {
       console.error(error);
       toast.error("Could not save. Check the Firestore rules.");
     } finally {
       setSaving(false);
     }
-  };
-
-  // Google does not let the browser read the answer, so the inbox is the proof.
-  const testAlert = async () => {
-    if (!ALERT_LINK.test(data.alertUrl || "")) return toast.warn("Paste the alert link first");
-    try {
-      await fetch(data.alertUrl, { method: "POST", mode: "no-cors", body: JSON.stringify({ name: "Test from the admin panel", email: "info@brightcanvas.in", url: "brightcanvas.in", message: "If you can read this, enquiry alerts work.", source: "Admin panel", landingPage: "/" }) });
-      toast.info("Test sent. Check info@brightcanvas.in, and its spam folder, in a minute.");
-    } catch (error) { console.error(error); toast.error("Could not reach the alert link."); }
   };
 
   return (
@@ -112,14 +105,7 @@ const SiteContent = () => {
         <input aria-label="Google Analytics measurement ID" className={input} value={data.gaId || ""} onChange={(e) => setData({ ...data, gaId: e.target.value.trim().toUpperCase() })} placeholder="G-AB12CD34EF" />
       </section>
 
-      <section className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-lg font-semibold mb-1">Enquiry alerts</h2>
-        <p className="text-sm text-slate-500 mb-3">The web app link from your Google alert script. Each website enquiry is then emailed to you. Leave empty to turn alerts off.</p>
-        <div className="flex gap-2 flex-wrap">
-          <input aria-label="Enquiry alert link" className={`${input} flex-1 min-w-64`} value={data.alertUrl || ""} onChange={(e) => setData({ ...data, alertUrl: e.target.value.trim() })} placeholder="https://script.google.com/macros/s/.../exec" />
-          <button type="button" onClick={testAlert} className="border border-slate-300 bg-white text-slate-700 px-4 py-2 rounded-lg hover:bg-slate-50">Send a test</button>
-        </div>
-      </section>
+      <GmailLink link={data.alertUrl || ""} onChange={(alertUrl) => setData({ ...data, alertUrl })} onSave={save} />
 
       <section className="bg-white rounded-lg shadow-md p-6">
         <h2 className="text-lg font-semibold mb-1">Publish link</h2>
